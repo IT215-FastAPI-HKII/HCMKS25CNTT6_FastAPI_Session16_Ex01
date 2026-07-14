@@ -1,0 +1,25 @@
+Phần 1: Báo cáo lỗi cấu hình
+
+Lỗi 1: Quan hệ 1-1 (Student <-> Profile)
+- Tên lỗi: Quan hệ 1-1 bị biến thành 1-N.
+- Vị trí: profile = relationship("Profile", back_populates="student")
+- Nguyên nhân: SQLAlchemy mặc định relationship là dạng 1-N, nên một Student có thể có nhiều Profile.
+- Khắc phục: Thêm uselist=False -> profile = relationship("Profile", back_populates="student", uselist=False)
+
+Lỗi 2: Quan hệ 1-N (Department <-> Student)
+- Tên lỗi: Lỗi đồng bộ ngược trong quan hệ 1-N.
+- Vị trí: students = relationship("Student", back_populates="department_id")
+- Nguyên nhân: back_populates phải tham chiếu đến thuộc tính quan hệ ở phía Student, không phải tên cột khóa ngoại.
+- Khắc phục: students = relationship("Student", back_populates="department")
+
+Lỗi 3: Quan hệ N-N (Student <-> Course)
+- Tên lỗi: Không khai báo bảng trung gian.
+- Vị trí: courses = relationship("Course", back_populates="students")
+          students = relationship("Student", back_populates="courses")
+- Nguyên nhân: Quan hệ N-N bắt buộc phải thông qua bảng trung gian student_course.
+- Khắc phục: Thêm secondary=student_course vào cả hai phía.
+  -> courses = relationship("Course", secondary=student_course, back_populates="students")
+  -> students = relationship("Student", secondary=student_course, back_populates="courses")
+
+Phần 2: Source code đã sửa
+Xem file main.py
